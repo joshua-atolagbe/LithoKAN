@@ -1,0 +1,6 @@
+{
+  "model": "LithoKAN",
+  "use_augmentation": true,
+  "n_neighbors": 3,
+  "sep": ";"
+}
