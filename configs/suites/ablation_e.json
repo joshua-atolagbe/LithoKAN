@@ -1,0 +1,126 @@
+{
+  "suite": "ablation_e",
+  "seeds": [
+    42
+  ],
+  "base": {
+    "train.epochs": 12,
+    "train.patience": 4
+  },
+  "runs": {
+    "E2_coarse_mem": {
+      "data.window_k": 3,
+      "model.dropout": 0.3,
+      "train.weight_decay": 0.05,
+      "train.log_dropout": 0.15,
+      "train.ema_decay": 0.999,
+      "train.lr": 0.001,
+      "train.label_smoothing": 0.0,
+      "train.epochs": 20,
+      "train.patience": 6,
+      "model.n_blocks": 2,
+      "model.d_model": 128,
+      "model.num_heads": 4,
+      "model.name": "lithokan",
+      "model.encoder": "coarse",
+      "model.memory": "learned"
+    },
+    "E3_fine_mem": {
+      "data.window_k": 3,
+      "model.dropout": 0.3,
+      "train.weight_decay": 0.05,
+      "train.log_dropout": 0.15,
+      "train.ema_decay": 0.999,
+      "train.lr": 0.001,
+      "train.label_smoothing": 0.0,
+      "train.epochs": 20,
+      "train.patience": 6,
+      "model.n_blocks": 2,
+      "model.d_model": 128,
+      "model.num_heads": 4,
+      "model.name": "lithokan",
+      "model.encoder": "fine",
+      "model.memory": "learned"
+    },
+    "E4_matched_mem": {
+      "data.window_k": 3,
+      "model.dropout": 0.3,
+      "train.weight_decay": 0.05,
+      "train.log_dropout": 0.15,
+      "train.ema_decay": 0.999,
+      "train.lr": 0.001,
+      "train.label_smoothing": 0.0,
+      "train.epochs": 20,
+      "train.patience": 6,
+      "model.n_blocks": 2,
+      "model.d_model": 128,
+      "model.num_heads": 4,
+      "model.name": "lithokan",
+      "model.encoder": "matched",
+      "model.memory": "learned"
+    },
+    "E5_mlp_enc_mem": {
+      "data.window_k": 3,
+      "model.dropout": 0.3,
+      "train.weight_decay": 0.05,
+      "train.log_dropout": 0.15,
+      "train.ema_decay": 0.999,
+      "train.lr": 0.001,
+      "train.label_smoothing": 0.0,
+      "train.epochs": 20,
+      "train.patience": 6,
+      "model.n_blocks": 2,
+      "model.d_model": 128,
+      "model.num_heads": 4,
+      "model.name": "lithokan",
+      "model.encoder": "mlp",
+      "model.memory": "learned"
+    },
+    "E6_mem_to_ffn": {
+      "data.window_k": 3,
+      "model.dropout": 0.3,
+      "train.weight_decay": 0.05,
+      "train.log_dropout": 0.15,
+      "train.ema_decay": 0.999,
+      "train.lr": 0.001,
+      "train.label_smoothing": 0.0,
+      "train.epochs": 20,
+      "train.patience": 6,
+      "model.n_blocks": 2,
+      "model.d_model": 128,
+      "model.num_heads": 4,
+      "model.name": "lithokan",
+      "model.encoder": "dual",
+      "model.memory": "ffn"
+    },
+    "E7_frozen_mem": {
+      "data.window_k": 3,
+      "model.dropout": 0.3,
+      "train.weight_decay": 0.05,
+      "train.log_dropout": 0.15,
+      "train.ema_decay": 0.999,
+      "train.lr": 0.001,
+      "train.label_smoothing": 0.0,
+      "train.epochs": 20,
+      "train.patience": 6,
+      "model.n_blocks": 2,
+      "model.d_model": 128,
+      "model.num_heads": 4,
+      "model.name": "lithokan",
+      "model.encoder": "dual",
+      "model.memory": "frozen"
+    }
+  },
+  "reference_from": [
+    {
+      "name": "E_LithoKAN",
+      "suite": "main",
+      "run": "E_dual_mem"
+    },
+    {
+      "name": "E1_no_memory",
+      "suite": "main",
+      "run": "C_dual"
+    }
+  ]
+}
