@@ -1,0 +1,23 @@
+# data (downloaded automatically on first use) and caches
+data/*.csv
+data/*.zip
+cache/
+
+# experiment outputs
+runs/
+results/
+*.pt
+*.parquet
+
+# manuscript sources and builds
+manuscript/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+.venv/
+venv/
+*.zip
