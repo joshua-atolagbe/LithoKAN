@@ -145,8 +145,10 @@ def main():
 
     # ---------------- figures
     os.makedirs(FIG, exist_ok=True)
-    figs = ["results/figures/per_class_bars_blind.pdf", "results/comparison/confusion_E_dual_mem.pdf",
-            "results/figures/confusion_diff_LithoKAN_minus_KAN.pdf", "results/ablation/ablation_dotplot.pdf",
+    figs = ["results/comparison/per_class_bars_blind.pdf", "results/comparison/blind_overall.pdf",
+            "results/comparison/per_class_prf_lithokan.pdf", "results/comparison/confusion_E_dual_mem.pdf",
+            "results/figures/confusion_diff_LithoKAN_minus_KAN.pdf", "results/ablation/ablation_effects.pdf",
+            "results/ablation/ablation_tradeoffs.pdf",
             "results/figures/reliability_E_dual_mem.pdf", "results/figures/reliability_KAN.pdf"] + \
         glob.glob("results/figures/depth_track_*.pdf") + \
         [f"results/interpret/main_E_dual_mem_seed42/{n}.pdf" for n in
