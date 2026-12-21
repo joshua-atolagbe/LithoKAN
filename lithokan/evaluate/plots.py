@@ -14,10 +14,11 @@ from matplotlib.colors import LinearSegmentedColormap, ListedColormap
 
 from ..data.schema import CLASS_NAMES
 
-SERIES = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300", "#4a3aa7", "#e34948"]
-INK, INK2, MUTED, GRID = "#0b0b0b", "#52514e", "#8a8984", "#e4e3df"
-SEQ = LinearSegmentedColormap.from_list("seq_blue", ["#fcfcfb", "#cde2fb", "#86b6ef", "#3987e5", "#1c5cab", "#0d366b"])
-DIV = LinearSegmentedColormap.from_list("div", ["#1c5cab", "#86b6ef", "#f0efec", "#f19a98", "#b4302f"])
+# Manuscript palette: blue ramp for the main series, brick red as the accent.
+SERIES = ["#3e78ab", "#b5432f", "#4d8f6a", "#cd853f", "#5f55c5", "#7f7f7f", "#1d3f63", "#9fb8d6"]
+INK, INK2, MUTED, GRID = "#000000", "#222222", "#555555", "#b0b0b0"
+SEQ = LinearSegmentedColormap.from_list("seq_blue", ["#ffffff", "#dfe8f3", "#9fb8d6", "#3e78ab", "#1d3f63"])
+DIV = LinearSegmentedColormap.from_list("div", ["#1d3f63", "#9fb8d6", "#f7f7f7", "#e3a497", "#b5432f"])
 # Conventional lithology colours for depth tracks (domain convention; always shown with a legend).
 LITHO_COLORS = ["#f4d03f", "#d4ac0d", "#7f8c8d", "#a9cce3", "#85c1e9", "#2e86c1", "#d6eaf8",
                 "#e8daef", "#bb8fce", "#e59866", "#17202a", "#c0392b"]
@@ -28,10 +29,12 @@ SHORT = ["Sst", "Sst/Sh", "Shale", "Marl", "Dolo", "Lst", "Chalk", "Halite", "An
 def style():
     plt.rcParams.update({
         "figure.dpi": 150, "savefig.dpi": 300, "savefig.bbox": "tight",
-        "font.size": 9, "axes.titlesize": 10, "axes.labelsize": 9, "xtick.labelsize": 8, "ytick.labelsize": 8,
-        "axes.edgecolor": MUTED, "axes.labelcolor": INK2, "xtick.color": INK2, "ytick.color": INK2,
+        "font.size": 10, "axes.titlesize": 11, "axes.titleweight": "bold", "axes.labelsize": 10,
+        "xtick.labelsize": 9, "ytick.labelsize": 9, "legend.fontsize": 9,
+        "axes.edgecolor": INK, "axes.labelcolor": INK, "xtick.color": INK, "ytick.color": INK,
         "axes.spines.top": False, "axes.spines.right": False, "axes.grid": True, "grid.color": GRID,
-        "grid.linewidth": 0.6, "axes.axisbelow": True, "lines.linewidth": 2, "legend.frameon": False,
+        "grid.linestyle": "--", "grid.linewidth": 0.6, "grid.alpha": 0.6, "axes.axisbelow": True,
+        "lines.linewidth": 1.6, "legend.frameon": False, "patch.edgecolor": INK,
         "axes.prop_cycle": matplotlib.cycler(color=SERIES), "font.family": "DejaVu Sans",
     })
 

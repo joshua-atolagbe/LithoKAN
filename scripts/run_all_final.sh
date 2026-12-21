@@ -11,5 +11,7 @@ for s in main ablation_e inputs balancing sensitivity cv5; do
   python -u scripts/run_suite.py configs/suites/$s.json > runs/logs/final_$s.log 2>&1
 done
 python scripts/report.py > runs/logs/report.log 2>&1
+python scripts/plot_ablation.py >> runs/logs/report.log 2>&1
+python scripts/plot_blind_figures.py >> runs/logs/report.log 2>&1
 python scripts/plot_perclass_cv118.py >> runs/logs/report.log 2>&1
 echo ALL_DONE >> runs/logs/report.log

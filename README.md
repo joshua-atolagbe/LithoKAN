@@ -44,6 +44,8 @@ scripts/
   make_final_suites.py writes configs/suites/*.json from configs/selected.json
   prune_stale_runs.py  removes finished runs whose config no longer matches their suite
   report.py            tables and figures from saved predictions -> results/
+  plot_ablation.py     ablation figures: paired differences to LithoKAN on the blind wells
+  plot_blind_figures.py overall and per-class blind-well charts
   plot_perclass_cv118.py  per-class accuracy over all 118 wells (cross-validation)
   interpret.py         KAN edge functions, partial dependence, memory diagnostics
   make_latex_tables.py LaTeX tables for the manuscript
@@ -83,6 +85,8 @@ python scripts/run_suite.py configs/suites/balancing.json    # undersampling / S
 python scripts/run_suite.py configs/suites/sensitivity.json  # memory slots, window, heads, grids
 python scripts/run_suite.py configs/suites/cv5.json          # five-fold cross-validation, 118 wells
 python scripts/report.py
+python scripts/plot_ablation.py
+python scripts/plot_blind_figures.py
 python scripts/plot_perclass_cv118.py
 python scripts/interpret.py --run runs/main/E_dual_mem/seed42
 ```
