@@ -56,18 +56,16 @@ def kan_figures(cfg, P, model, out, A):
         fig, axes = plt.subplots(1, 2, figsize=(10, 5))
         y = np.arange(len(top))[::-1]
         for k, lab in enumerate(sc.columns):
-            axes[0].barh(y + (k - 0.5) * 0.38 * (len(sc.columns) > 1), sc.loc[top, lab], height=0.36,
-                         color=plots.SERIES[k], label=f"{lab} grid")
+            axes[0].barh(y + (0.5 - k) * 0.38 * (len(sc.columns) > 1), sc.loc[top, lab], height=0.36,
+                         color=["#9fb8d6", "#1d3f63"][k % 2], edgecolor="black", linewidth=0.4, label=f"{lab} grid")
         axes[0].set_yticks(y, top)
-        axes[0].set_title("KAN activation scale (std of φ over data)", loc="left", color=plots.INK)
+        axes[0].set_xlabel("Std of φ over the training data")
         axes[0].legend()
         pis = pi[pi.group.isin(list(FEATURE_GROUP_COLUMNS) + list(groups))].head(20)
         yy = np.arange(len(pis))[::-1]
-        axes[1].barh(yy, pis.d_macro_f1, color=plots.SERIES[0], height=0.6)
+        axes[1].barh(yy, pis.d_macro_f1, color="#3e78ab", edgecolor="black", linewidth=0.4, height=0.6)
         axes[1].set_yticks(yy, pis.group)
-        axes[1].set_title("Permutation importance on blind wells (Δ macro-F1)", loc="left", color=plots.INK)
-        fig.suptitle("Spline variance is not decision importance: compare the two rankings", x=0.01, ha="left",
-                     color=plots.INK)
+        axes[1].set_xlabel("Drop in macro-F1 on the blind wells")
         fig.tight_layout()
         plots.save(fig, os.path.join(out, "kan_scale_vs_permutation"))
 
@@ -103,8 +101,7 @@ def kan_figures(cfg, P, model, out, A):
                        "PEF": "PEF (b/e)", "DTC": "DTC (µs/ft)"}.get(f, f))
     for ax in axes[:, 0]:
         ax.set_ylabel("mean predicted probability")
-    axes[0, -1].legend(fontsize=6, ncol=2)
-    fig.suptitle("Partial dependence: log set to a constant value over the whole window (hidden-test wells)", x=0.01, ha="left", color=plots.INK)
+    axes[0, -1].legend(fontsize=8, ncol=2)
     fig.tight_layout()
     plots.save(fig, os.path.join(out, "partial_dependence"))
 
@@ -148,9 +145,7 @@ def memory_figures(cfg, P, model, out):
     axes[0].set_xlabel("memory slot")
     axes[0].grid(False)
     fig.colorbar(im, ax=axes.tolist(), fraction=0.025, label="log2(attention / mean attention)")
-    axes[0].set_title(f"Centre-token memory attention by lithofacies (training wells). η²(class) = {stats['eta2_class']:.3f}, "
-                      f"η²(well) = {stats['eta2_well']:.3f}", loc="left", color=plots.INK)
-    axes[1].bar(range(M), W.mean(0), color=plots.SERIES[0], width=0.8)
+    axes[1].bar(range(M), W.mean(0), color="#3e78ab", edgecolor="black", linewidth=0.4, width=0.8)
     axes[1].axhline(1 / M, color=plots.MUTED, ls="--", lw=1)
     axes[1].set_xlim(axes[0].get_xlim())
     axes[1].set_xlabel("memory slot")
@@ -188,7 +183,6 @@ def memory_figures(cfg, P, model, out):
     ax.set_xlabel("disabled memory slot")
     ax.grid(False)
     fig.colorbar(im, ax=ax, fraction=0.025, label="Δ F1 (blind wells)")
-    ax.set_title("Slot knock-out at inference", loc="left", color=plots.INK)
     plots.save(fig, os.path.join(out, "memory_slot_knockout"))
 
 

@@ -102,9 +102,9 @@ def plot_edge_functions(model, P, rows, features: List[str], out_path: str, top_
             ax = axes[r, j]
             for k, o in enumerate(top):
                 xs, ys = layer.edge_curve(i, o, n=200)
-                ax.plot(P.pre.from_grid(xs, feat), ys - ys.mean(), lw=1.3, color=plots.SERIES[k % 8], alpha=0.9)
-            ax.set_title(f"{feat} — {lab} grid (G={layer.grid_size})" if r == 0 else f"{lab} grid (G={layer.grid_size})",
-                         loc="left", fontsize=8, color=plots.INK)
+                ax.plot(P.pre.from_grid(xs, feat), ys - ys.mean(), lw=1.4, color=["#1d3f63", "#3e78ab", "#9fb8d6", "#b5432f", "#e3a497", "#7f7f7f"][k % 6])
+            ax.set_title(f"{feat}, {lab} grid" if r == 0 else f"{lab} grid",
+                         loc="left", fontsize=10)
             if j == 0:
                 ax.set_ylabel("φ(x) − mean")
             if feat in ("LRDEP", "LRMED"):
@@ -124,9 +124,7 @@ def plot_edge_functions(model, P, rows, features: List[str], out_path: str, top_
                        "LRMED": "RMED (ohm·m)", "PEF": "PEF (b/e)", "DTC": "DTC (µs/ft)"}.get(feat, feat))
         if j == 0:
             ax.set_ylabel("density by class")
-    axes[-1, -1].legend(fontsize=6, ncol=2, loc="upper right")
-    fig.suptitle("Learned first-layer KAN edge functions in physical units (top edges by activation scale)",
-                 x=0.01, ha="left", color=plots.INK)
+    axes[-1, -1].legend(fontsize=7, ncol=2, loc="upper right")
     fig.tight_layout()
     plots.save(fig, out_path)
 

@@ -1,19 +1,18 @@
-"""LithoKAN (revised): depth-token KAN encoder + self-attention + latent-memory
-cross-attention + KAN head, and the neural baselines that share its input.
+"""LithoKAN: depth-token KAN encoder + latent-memory cross-attention + KAN head,
+and the neural baselines that share its input.
 
-Tensor flow (B = batch, W = 2k+1 depth tokens, F = per-depth features):
+Tensor flow (B = batch, W = 2k+1 depth tokens, F = 49 numeric features):
 
-    x [B, W, F] (+ GROUP/FORMATION embeddings)        per-depth inputs
+    x [B, W, F] + GROUP/FORMATION embeddings (2 x 8)  [B, W, 65]   per-depth inputs
     -> token encoder applied to every depth           [B, W, d]
-         dual:   KAN_G1(F -> d/2) || KAN_G2(F -> d/2)
+         dual:   KAN_G1(65 -> d/2) || KAN_G2(65 -> d/2)
          coarse / fine / matched (single grid, matched params) / mlp (matched params)
     -> fusion Linear + LayerNorm + GELU                [B, W, d]
     -> + relative-depth encoding (metres from centre)  [B, W, d]
-    -> n_blocks x [ self-attention over the W tokens (padding-masked)
-                    -> cross-attention to M learned memory slots [M, d]
+    -> n_blocks x [ cross-attention to M memory slots [M, d]
                     -> FFN ]                           [B, W, d]
-       (removing a module removes only its residual sub-layer; LayerNorm,
-        residuals, FFN and the head are unchanged)
+       (memory = learned | frozen | ffn (parameter-matched control) | off;
+        removing it removes only its residual sub-layer)
     -> readout: centre token || masked mean           [B, 2d]
     -> KAN head                                       [B, 12] logits
 
