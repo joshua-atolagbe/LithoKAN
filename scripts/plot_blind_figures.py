@@ -2,6 +2,7 @@
 
   blind_overall.{png,pdf}         accuracy, weighted F1 and penalty (with well-bootstrap CI)
   per_class_bars_blind.{png,pdf}  per-class accuracy of all six models
+  per_class_bars_penalty_blind.{png,pdf}  per-class accuracy and penalty score of all six models
   per_class_prf_lithokan.{png,pdf} per-class precision, recall and F1 of LithoKAN
   class_distribution.{png,pdf}    lithofacies frequency in the training/validation and blind wells
   confusion_blind.{png,pdf}       LithoKAN confusion matrix and its difference from KAN
@@ -109,6 +110,40 @@ def per_class_bars():
     fig.tight_layout()
     save(fig, "per_class_bars_blind")
     pd.DataFrame(rows).to_csv(f"{OUT}/per_class_accuracy_blind.csv", index=False)
+
+
+def per_class_bars_penalty():
+    """Per-class accuracy (top) and per-class penalty score (bottom) of all six models.
+    Per-class penalty: -mean A[y, yhat] over the samples whose true class is that lithofacies,
+    so the overall score is the support-weighted mean of these values."""
+    A = np.load("data/penalty_matrix.npy")
+    C = {n: confusion(k) for n, k, _ in MODELS}
+    sup = C["LithoKAN"].sum(1)
+    keep = np.flatnonzero(sup > 0)
+    x = np.arange(len(keep)); w = 0.8 / len(MODELS)
+    fig, (ax, axp) = plt.subplots(2, 1, figsize=(16, 11), sharex=True)
+    rows = []
+    for i, (n, _, col) in enumerate(MODELS):
+        Cn = C[n].astype(float)
+        acc = 100 * np.diag(Cn)[keep] / Cn.sum(1)[keep]
+        pen = -(Cn * A).sum(1)[keep] / Cn.sum(1)[keep]
+        assert abs(-(Cn * A).sum() / Cn.sum() - (pen * Cn.sum(1)[keep]).sum() / Cn.sum()) < 1e-12
+        off = (i - (len(MODELS) - 1) / 2) * w
+        ax.bar(x + off, acc, w, color=col, edgecolor="black", linewidth=0.5, label=n, zorder=3)
+        axp.bar(x + off, pen, w, color=col, edgecolor="black", linewidth=0.5, zorder=3)
+        rows.append({"model": n, "overall": round(-(Cn * A).sum() / Cn.sum(), 4),
+                     **{CLASS_NAMES[k]: round(v, 3) for k, v in zip(keep, pen)}})
+    ax.set_ylabel("Accuracy (%)", fontsize=15); ax.set_ylim(0, 105)
+    axp.set_ylabel("Penalty score", fontsize=15)
+    axp.axhline(0, color="black", lw=0.8, zorder=4)
+    for a in (ax, axp):
+        a.tick_params(axis="y", labelsize=13)
+        a.grid(axis="y", linestyle="--", alpha=0.6, zorder=0)
+    axp.set_xticks(x, [CLASS_NAMES[k].replace("/", "/\n") for k in keep], fontsize=13)
+    ax.legend(loc="upper center", ncol=len(MODELS), fontsize=14, frameon=False, bbox_to_anchor=(0.5, 1.13))
+    fig.tight_layout()
+    save(fig, "per_class_bars_penalty_blind")
+    pd.DataFrame(rows).to_csv(f"{OUT}/per_class_penalty_blind.csv", index=False)
 
 
 def per_class_prf():
@@ -238,6 +273,7 @@ def reliability_figure():
 if __name__ == "__main__":
     overall()
     per_class_bars()
+    per_class_bars_penalty()
     per_class_prf()
     class_distribution()
     confusion_figure()
