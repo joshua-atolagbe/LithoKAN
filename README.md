@@ -11,12 +11,38 @@ validation wells. The full protocol (split, preprocessing, KAN formulation,
 tensor shapes, training, metrics, model-selection record) is in
 [`docs/PIPELINE.md`](docs/PIPELINE.md).
 
+## Architecture
+
+![LithoKAN architecture](docs/lithokan_architecture.png)
+
+Each depth sample of the window carries 65 inputs: 49 numeric features (raw
+logs, missing-log flags, location, per-well normalised logs, petrophysical
+indices, rolling statistics, depth derivatives) and 8-dimensional embeddings of
+the GROUP and FORMATION labels.
+
+| Stage | Operation | Output shape |
+|---|---|---|
+| Input | seven-sample window, padded samples zeroed | B × 7 × 65 |
+| KAN token encoder | KAN (G = 12, 65→64) ‖ KAN (G = 24, 65→64), shared over depths | B × 7 × 128 |
+| Fusion | Linear → LayerNorm → GELU | B × 7 × 128 |
+| Depth encoding | + linear map of sinusoidal encoding of the depth offset Δz | B × 7 × 128 |
+| Memory block × 2 | pre-LN cross-attention to 48 learned memory vectors (4 heads) + residual; pre-LN FFN 128→256→128 + residual | B × 7 × 128 |
+| Readout | LayerNorm; centre sample ‖ mean over the window | B × 256 |
+| KAN head | KAN (G = 12, 256→12), divided by temperature T | B × 12 |
+
+The KAN layers use cubic B-spline edges on a fixed grid plus a SiLU base
+branch, `φ(x) = w_b·SiLU(x) + w_s·Σ c_m B_m(x)`. There is no self-attention:
+the depth samples exchange information only through the shared memory and the
+centre ‖ mean readout. The model has 540 328 parameters. Code:
+[`lithokan/models/lithokan.py`](lithokan/models/lithokan.py) and
+[`lithokan/models/kan_layer.py`](lithokan/models/kan_layer.py).
+
 ## Evaluation protocol
 
 * Wells, not depth samples, are split: 88 training and 10 validation wells from
   `train.csv`; the 10 leaderboard and 10 hidden FORCE 2020 wells are blind
   tests, used once.
-* Clipping, scaling and fill statistics are fitted on the training wells only.
+* Winsorisation, scaling and fill statistics are fitted on the training wells only.
 * Windows never cross a well boundary or a gap in the logs.
 * Checkpoints, hyperparameters and the temperature are chosen on the
   validation wells.
@@ -51,6 +77,7 @@ scripts/
   make_latex_tables.py LaTeX tables for the manuscript
 tests/                 regression tests
 docs/PIPELINE.md       exact protocol
+docs/lithokan_architecture.png  architecture diagram
 ```
 
 ## Setup
